@@ -1,0 +1,18 @@
+{
+  "name": "capability-book-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Regression, integration and database tests for the page save path",
+  "scripts": {
+    "probe": "node -e \"const fs=require('fs');fs.writeFileSync('.probe.js',fs.readFileSync('../cloud.js','utf8').replace('window.BookCloud=Object.freeze({','window.__serverPageContentForTest=serverPageContent;\\nwindow.BookCloud=Object.freeze({'))\"",
+    "test:search": "node --test search-engine.test.js",
+    "test": "node --test unit.test.js integration.test.js db.test.js smoke.test.js header-font.test.js",
+    "test:corpus": "npm run probe && CLOUD_FILE=.probe.js node --test corpus.test.js",
+    "test:all": "npm run test:search && npm test && npm run test:corpus"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^24.1.3"
+  }
+}

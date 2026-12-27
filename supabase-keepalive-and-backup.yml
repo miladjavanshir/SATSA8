@@ -1,0 +1,50 @@
+name: Supabase Keep-Alive & Automated Backup
+
+on:
+  schedule:
+    # Every 3 days at 04:15 UTC (prevents Free Tier 7-day inactivity pause)
+    - cron: '15 4 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive-and-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Export full read-only snapshot from Supabase (also pings project)
+        run: |
+          mkdir -p secure-backups
+          OUT="secure-backups/app_pages_$(date -u +%F).json"
+          node tools/backup-pages.js --out "$OUT"
+          cp "$OUT" secure-backups/latest.json
+          node tools/restore-backup-to-sql.js "$OUT" secure-backups/latest_restore.sql
+
+      - name: Upload backup artifact (90-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: secure-backups/
+          retention-days: 90
+
+      # Optional: keep a permanent rolling copy in a PRIVATE repository's backups branch.
+      # IMPORTANT: Only enable commit-back if this repository is PRIVATE!
+      - name: Commit latest backup snapshot to private repo (if enabled)
+        if: vars.COMMIT_BACKUPS == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add secure-backups/latest.json secure-backups/latest_restore.sql
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(backup): automated Supabase snapshot $(date -u +%F)"
+            git push
+          fi

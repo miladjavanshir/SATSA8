@@ -1,0 +1,536 @@
+/* ==========================================================================
+   ux.css — لایهٔ تجربهٔ کاربری (User-Experience Layer)
+   --------------------------------------------------------------------------
+   • بدون تغییر در منطق برنامه؛ فقط ظاهر، دسترسی، نظم و راهنمایی اضافه می‌کند.
+   • همهٔ رنگها از متغیرهای تم خود برنامه گرفته می‌شوند (۱۰ تم + حالت تاریک).
+   • کلاسها با پیشوند ux- یا idـ ux... هستند تا با استایلهای قبلی تداخل نکنند.
+   ========================================================================== */
+
+:root{
+  --ux-font:'Vazirmatn',Tahoma,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ux-surface:var(--surface,#fff);
+  --ux-ink:var(--ink,#193247);
+  --ux-muted:var(--muted,#6e8190);
+  --ux-line:var(--line,#dce5e9);
+  --ux-primary:var(--primary,#137d78);
+  --ux-accent:var(--accent,#d7a64a);
+  --ux-soft:var(--soft,#eaf5f3);
+  --ux-radius:18px;
+  --ux-shadow:0 18px 48px rgba(8,28,42,.18),0 2px 8px rgba(8,28,42,.08);
+  --ux-shadow-lg:0 30px 90px rgba(6,22,36,.32);
+  --ux-dock-bottom:calc(14px + env(safe-area-inset-bottom,0px));
+}
+html[lang="en"]{
+  --ux-font:Inter,'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+/* ---------------------------- ۱) پرداخت کلی رابط ------------------------- */
+html{scroll-behavior:smooth;scroll-padding-block:1.2rem}
+body{
+  padding-block-end:calc(104px + env(safe-area-inset-bottom,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+body.ux-scroll-lock,html.ux-scroll-lock{overflow:hidden}
+h1,h2,h3,[id]{scroll-margin-block-start:18px}
+
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid color-mix(in srgb,var(--ux-primary) 72%,#fff);
+  outline-offset:2px;
+}
+:where(button,[role="button"]){touch-action:manipulation}
+
+.surface-card{
+  border-radius:var(--ux-radius);
+  padding:clamp(14px,1.8vw,22px);
+  border-top-width:3px;
+  box-shadow:0 10px 30px color-mix(in srgb,var(--ux-primary) 7%,transparent);
+}
+.surface-card:hover{transform:none;box-shadow:0 14px 36px color-mix(in srgb,var(--ux-primary) 12%,transparent)}
+header.surface-card{border-top-width:4px}
+.nav-bar{border-radius:16px}
+.footer{padding-block:16px 6px;letter-spacing:.1px}
+
+.btn{border-radius:11px}
+.header-tools{gap:8px}
+.header-tools .btn{min-block-size:38px;padding-inline:14px;box-shadow:none}
+.header-tools .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px color-mix(in srgb,var(--ux-primary) 16%,transparent)}
+.status{border-radius:999px;font-weight:700}
+.status .dot{inline-size:8px;block-size:8px;flex:0 0 auto;border-radius:50%;background:var(--ux-muted);box-shadow:0 0 0 3px color-mix(in srgb,var(--ux-muted) 18%,transparent)}
+.status.ok .dot{background:#2d9a68;box-shadow:0 0 0 3px #2d9a6826}
+.status.error .dot{background:#d94b3d;box-shadow:0 0 0 3px #d94b3d26}
+
+/* جستوجوی یکپارچه: واضح‌تر و راحت‌تر */
+#companySearchBox{border-radius:15px;transition:box-shadow .2s ease,border-color .2s ease}
+#companySearchBox:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--ux-primary) 16%,transparent)}
+.cs-editor{min-block-size:26px}
+.qtoolbar button{min-block-size:32px;min-inline-size:32px}
+.qtoolbar button:hover{transform:translateY(-1px)}
+.editor[contenteditable="true"]{transition:box-shadow .2s ease}
+.editor[contenteditable="true"]:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ux-primary) 22%,transparent)}
+
+/* --------------------------- ۲) پیوند پرش و نوار پیشرفت ---------------- */
+.ux-skip{
+  position:fixed;inset-block-start:-70px;inset-inline-start:14px;z-index:3000;
+  padding:10px 16px;border-radius:12px;background:var(--ux-primary);color:#fff;
+  font:700 13px var(--ux-font);text-decoration:none;box-shadow:var(--ux-shadow);
+  transition:top .2s ease;
+}
+.ux-skip:focus{inset-block-start:14px;color:#fff}
+#uxProgress{
+  position:fixed;inset-block-start:0;inset-inline:0;block-size:3px;z-index:2100;
+  pointer-events:none;background:transparent;
+}
+#uxProgress>span{
+  display:block;block-size:100%;inline-size:0;border-radius:0 4px 4px 0;
+  background:linear-gradient(90deg,var(--ux-accent),var(--ux-primary));
+  transition:inline-size .12s linear;
+}
+html[dir="rtl"] #uxProgress>span{border-radius:4px 0 0 4px;float:right}
+
+/* --------------------------- ۳) نوار ابزار شناور (Dock) ------------------ */
+#uxDock{
+  position:fixed;inset-inline:0;inset-block-end:var(--ux-dock-bottom);
+  margin-inline:auto;inline-size:max-content;max-inline-size:calc(100vw - 20px);
+  z-index:950;display:flex;align-items:center;gap:3px;padding:6px;
+  font-family:var(--ux-font);
+  background:color-mix(in srgb,var(--ux-surface) 90%,transparent);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid color-mix(in srgb,var(--ux-line) 80%,transparent);
+  border-radius:20px;box-shadow:var(--ux-shadow);
+  transition:transform .25s ease,opacity .25s ease,box-shadow .25s ease;
+}
+#uxDock:hover{box-shadow:var(--ux-shadow-lg)}
+body.ux-no-dock #uxDock,body.ux-reading #uxDock{display:none}
+#uxDock.ux-min{gap:0}
+#uxDock.ux-min .ux-dock-btn:not(.ux-dock-toggle),
+#uxDock.ux-min .ux-dock-status,
+#uxDock.ux-min .ux-dock-sep{display:none}
+
+.ux-dock-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-block-size:42px;padding:0 11px;border:0;border-radius:13px;
+  background:transparent;color:var(--ux-ink);cursor:pointer;
+  font:700 12.5px var(--ux-font);white-space:nowrap;
+  transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.ux-dock-btn:hover{background:var(--ux-soft);color:var(--ux-primary)}
+.ux-dock-btn:active{transform:scale(.95)}
+.ux-dock-btn svg{inline-size:18px;block-size:18px;flex:0 0 auto}
+.ux-dock-btn[disabled]{opacity:.4;cursor:not-allowed}
+.ux-dock-btn.ux-accent{background:color-mix(in srgb,var(--ux-primary) 12%,transparent);color:var(--ux-primary)}
+.ux-dock-toggle{min-inline-size:34px;padding-inline:8px;color:var(--ux-muted)}
+.ux-dock-sep{inline-size:1px;block-size:24px;margin-inline:4px;background:var(--ux-line);flex:0 0 auto}
+
+.ux-dock-page{
+  position:relative;display:flex;align-items:center;gap:7px;
+  min-block-size:42px;padding:0 12px;border-radius:13px;
+  background:color-mix(in srgb,var(--ux-primary) 10%,transparent);
+  color:var(--ux-primary);font:800 13px var(--ux-font);cursor:pointer;
+  white-space:nowrap;overflow:hidden;
+}
+.ux-dock-page:hover{background:color-mix(in srgb,var(--ux-primary) 18%,transparent)}
+.ux-dock-page small{font-size:10.5px;font-weight:600;opacity:.75}
+.ux-dock-page>span.ux-page-bar{
+  position:absolute;inset-block-end:0;inset-inline-start:0;block-size:3px;
+  inline-size:0;background:var(--ux-primary);transition:inline-size .3s ease;
+}
+.ux-dock-status{
+  display:inline-flex;align-items:center;gap:6px;max-inline-size:170px;
+  padding-inline:10px;color:var(--ux-muted);font:600 11px var(--ux-font);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ux-dock-status i{inline-size:7px;block-size:7px;border-radius:50%;background:#2d9a68;flex:0 0 auto}
+.ux-dock-status.is-error i{background:#d94b3d}
+.ux-dock-status.is-warn i{background:#d69a32}
+
+#uxReadingExit{
+  position:fixed;inset-inline:0;inset-block-end:calc(18px + env(safe-area-inset-bottom,0px));
+  margin-inline:auto;inline-size:max-content;z-index:1200;display:none;
+  align-items:center;gap:9px;padding:11px 20px;border:1px solid var(--ux-line);
+  border-radius:999px;background:var(--ux-surface);color:var(--ux-ink);
+  font:700 13px var(--ux-font);box-shadow:var(--ux-shadow);cursor:pointer;
+}
+body.ux-reading #uxReadingExit{display:inline-flex}
+#uxReadingExit:hover{color:var(--ux-primary)}
+
+@media (max-width:900px){.ux-dock-status{display:none}}
+@media (max-width:640px){
+  :root{--ux-dock-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  #uxDock{padding:5px;gap:1px;border-radius:17px;max-inline-size:calc(100vw - 12px)}
+  .ux-dock-btn{padding-inline:9px;min-block-size:40px}
+  .ux-dock-btn .ux-dock-label{display:none}
+  .ux-dock-page{padding-inline:9px;min-block-size:40px;font-size:12px}
+  .ux-dock-page small{display:none}
+  .ux-dock-sep{margin-inline:2px}
+}
+
+/* ------------------------------ ۴) اعلانها ----------------------------- */
+.toast-container.position-fixed{display:none!important}
+#uxToasts{
+  position:fixed;inset-block-start:14px;inset-inline-start:50%;transform:translateX(-50%);
+  z-index:3000;display:flex;flex-direction:column;gap:8px;inline-size:min(440px,calc(100vw - 24px));
+  pointer-events:none;font-family:var(--ux-font);
+}
+.ux-toast{
+  display:flex;align-items:flex-start;gap:10px;pointer-events:auto;
+  padding:12px 14px;border-radius:14px;border:1px solid var(--ux-line);
+  background:color-mix(in srgb,var(--ux-surface) 96%,transparent);
+  backdrop-filter:blur(14px);box-shadow:var(--ux-shadow);
+  color:var(--ux-ink);font-size:12.5px;font-weight:600;line-height:1.7;
+  animation:uxToastIn .28s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.ux-toast.ux-out{animation:uxToastOut .22s ease forwards}
+.ux-toast .ux-tico{
+  inline-size:26px;block-size:26px;flex:0 0 auto;display:grid;place-items:center;
+  border-radius:9px;background:color-mix(in srgb,var(--ux-primary) 14%,transparent);
+  color:var(--ux-primary);font-size:14px;font-weight:800;
+}
+.ux-toast.is-success .ux-tico{background:#2d9a6822;color:#2d9a68}
+.ux-toast.is-error .ux-tico{background:#d94b3d22;color:#d94b3d}
+.ux-toast.is-warn .ux-tico{background:#d69a3226;color:#b7791f}
+.ux-toast p{margin:0;flex:1;overflow-wrap:anywhere}
+.ux-toast button{
+  border:0;background:transparent;color:var(--ux-muted);cursor:pointer;
+  font-size:18px;line-height:1;padding:2px 4px;border-radius:8px;
+}
+.ux-toast button:hover{background:var(--ux-soft);color:var(--ux-ink)}
+@keyframes uxToastIn{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes uxToastOut{to{opacity:0;transform:translateY(-8px) scale(.98)}}
+
+/* --------------------- ۵) پنجره‌های کمکی (Palette / Help) ---------------- */
+.ux-overlay{
+  position:fixed;inset:0;z-index:2200;display:flex;align-items:flex-start;
+  justify-content:center;padding:clamp(12px,7vh,80px) 12px 12px;
+  background:rgba(8,24,36,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:uxFade .18s ease both;
+}
+.ux-overlay[hidden]{display:none!important}
+@keyframes uxFade{from{opacity:0}to{opacity:1}}
+
+.ux-card{
+  inline-size:min(640px,100%);max-block-size:min(76vh,720px);display:flex;flex-direction:column;
+  background:var(--ux-surface);color:var(--ux-ink);
+  border:1px solid var(--ux-line);border-radius:22px;box-shadow:var(--ux-shadow-lg);
+  overflow:hidden;font-family:var(--ux-font);
+  animation:uxCardIn .24s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes uxCardIn{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+
+.ux-palette-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-block-end:1px solid var(--ux-line)}
+.ux-palette-head .ux-psicon{
+  inline-size:34px;block-size:34px;display:grid;place-items:center;flex:0 0 auto;
+  border-radius:11px;background:color-mix(in srgb,var(--ux-primary) 13%,transparent);color:var(--ux-primary);
+}
+.ux-palette-head input{
+  flex:1;min-inline-size:0;border:0;outline:0;background:transparent;color:var(--ux-ink);
+  font:600 15px var(--ux-font);padding:6px 2px;
+}
+.ux-palette-head input::placeholder{color:var(--ux-muted);opacity:.85}
+.ux-palette-head kbd,.ux-card kbd,.ux-kbd{
+  display:inline-grid;place-items:center;min-inline-size:24px;padding:2px 7px;
+  border:1px solid var(--ux-line);border-block-end-width:2px;border-radius:7px;
+  background:var(--ux-soft);color:var(--ux-muted);font:700 10.5px var(--ux-font);white-space:nowrap;
+}
+.ux-palette-list{overflow:auto;padding:8px;scrollbar-width:thin}
+.ux-palette-group{padding:8px 10px 4px;color:var(--ux-muted);font:800 10.5px var(--ux-font);letter-spacing:.4px}
+.ux-cmd{
+  inline-size:100%;display:flex;align-items:center;gap:11px;text-align:start;
+  padding:9px 11px;border:0;border-radius:12px;background:transparent;color:var(--ux-ink);
+  font:600 13px var(--ux-font);cursor:pointer;
+}
+.ux-cmd:hover,.ux-cmd.is-active{background:color-mix(in srgb,var(--ux-primary) 11%,transparent)}
+.ux-cmd.is-active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ux-primary) 35%,transparent)}
+.ux-cmd .ux-cico{
+  inline-size:32px;block-size:32px;flex:0 0 auto;display:grid;place-items:center;
+  border-radius:10px;background:var(--ux-soft);color:var(--ux-primary);font-size:15px;
+}
+.ux-cmd .ux-ctext{flex:1;min-inline-size:0}
+.ux-cmd .ux-ctext b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ux-cmd .ux-ctext small{display:block;color:var(--ux-muted);font-size:10.5px;font-weight:500}
+.ux-cmd .ux-ckeys{display:flex;gap:4px;flex:0 0 auto}
+.ux-palette-empty{padding:32px 16px;text-align:center;color:var(--ux-muted);font-size:13px}
+.ux-palette-foot{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 16px;
+  border-block-start:1px solid var(--ux-line);background:color-mix(in srgb,var(--ux-soft) 45%,transparent);
+  color:var(--ux-muted);font:600 10.5px var(--ux-font);
+}
+.ux-palette-foot span{display:inline-flex;align-items:center;gap:5px}
+
+/* پنجرهٔ راهنما */
+.ux-help-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-block-end:1px solid var(--ux-line)}
+.ux-help-head .ux-hicon{
+  inline-size:42px;block-size:42px;display:grid;place-items:center;flex:0 0 auto;
+  border-radius:13px;background:color-mix(in srgb,var(--ux-primary) 13%,transparent);font-size:21px;
+}
+.ux-help-head h2{margin:0;font-size:17px;font-weight:800}
+.ux-help-head p{margin:2px 0 0;color:var(--ux-muted);font-size:11.5px}
+.ux-help-close{
+  margin-inline-start:auto;border:0;background:var(--ux-soft);color:var(--ux-ink);
+  inline-size:34px;block-size:34px;border-radius:11px;font-size:19px;cursor:pointer;
+}
+.ux-help-body{overflow:auto;padding:18px 20px 22px}
+.ux-help-body h3{
+  display:flex;align-items:center;gap:8px;margin:20px 0 10px;
+  font-size:13px;font-weight:800;color:var(--ux-primary);
+}
+.ux-help-body h3:first-child{margin-block-start:0}
+.ux-help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ux-help-tile{
+  padding:13px;border:1px solid var(--ux-line);border-radius:14px;
+  background:color-mix(in srgb,var(--ux-soft) 38%,transparent);
+}
+.ux-help-tile b{display:block;font-size:12.5px;margin-block-end:4px}
+.ux-help-tile span{display:block;color:var(--ux-muted);font-size:11px;line-height:1.8}
+.ux-help-tile em{display:block;margin-block-start:7px;color:var(--ux-primary);font-style:normal;font-size:10.5px;font-weight:700}
+.ux-shortcuts{inline-size:100%;border-collapse:collapse;font-size:12px}
+.ux-shortcuts td{padding:8px 4px;border-block-end:1px solid var(--ux-line);vertical-align:middle}
+.ux-shortcuts td:last-child{text-align:end;white-space:nowrap}
+.ux-shortcuts tr:last-child td{border:0}
+.ux-switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 13px;border:1px solid var(--ux-line);border-radius:13px;margin-block-end:8px;
+  font-size:12.5px;font-weight:700;
+}
+.ux-switch-row small{display:block;color:var(--ux-muted);font-size:10.5px;font-weight:500}
+.ux-switch{position:relative;inline-size:44px;block-size:25px;flex:0 0 auto;cursor:pointer}
+.ux-switch input{position:absolute;opacity:0;inline-size:100%;block-size:100%;margin:0;cursor:pointer;z-index:2}
+.ux-switch span{
+  position:absolute;inset:0;border-radius:999px;background:var(--ux-line);transition:background .2s ease;
+}
+.ux-switch span::after{
+  content:'';position:absolute;inset-block-start:3px;inset-inline-start:3px;
+  inline-size:19px;block-size:19px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 4px #0003;transition:transform .2s ease;
+}
+.ux-switch input:checked+span{background:var(--ux-primary)}
+.ux-switch input:checked+span::after{transform:translateX(19px)}
+html[dir="rtl"] .ux-switch input:checked+span::after{transform:translateX(-19px)}
+.ux-switch input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--ux-primary) 60%,#fff);outline-offset:2px}
+.ux-help-foot{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;
+  padding:12px 20px;border-block-start:1px solid var(--ux-line);
+  background:color-mix(in srgb,var(--ux-soft) 35%,transparent);
+}
+.ux-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-block-size:38px;padding:0 15px;border:1px solid var(--ux-line);border-radius:11px;
+  background:var(--ux-surface);color:var(--ux-ink);font:700 12px var(--ux-font);cursor:pointer;
+  transition:transform .15s ease,background .15s ease;
+}
+.ux-btn:hover{background:var(--ux-soft);color:var(--ux-primary)}
+.ux-btn:active{transform:scale(.97)}
+.ux-btn.primary{background:var(--ux-primary);border-color:var(--ux-primary);color:#fff}
+.ux-btn.primary:hover{background:color-mix(in srgb,var(--ux-primary) 85%,#000);color:#fff}
+
+/* ------------------------------- ۶) تور راهنما --------------------------- */
+.ux-tour-veil{position:fixed;inset:0;z-index:2390;background:transparent;cursor:default}
+.ux-tour-spot{
+  position:fixed;z-index:2400;pointer-events:none;border-radius:16px;
+  border:2px solid var(--ux-primary);
+  box-shadow:0 0 0 9999px rgba(6,20,32,.62),0 0 0 6px color-mix(in srgb,var(--ux-primary) 22%,transparent);
+  transition:inset .3s cubic-bezier(.2,.8,.3,1),inline-size .3s ease,block-size .3s ease;
+}
+.ux-tour-card{
+  position:fixed;z-index:2401;inline-size:min(340px,calc(100vw - 28px));
+  padding:18px;border-radius:20px;border:1px solid var(--ux-line);
+  background:var(--ux-surface);color:var(--ux-ink);box-shadow:var(--ux-shadow-lg);
+  font-family:var(--ux-font);animation:uxCardIn .25s ease both;
+}
+.ux-tour-card .ux-tstep{color:var(--ux-primary);font-size:10.5px;font-weight:800;letter-spacing:.4px}
+.ux-tour-card h3{margin:6px 0 7px;font-size:15px;font-weight:800}
+.ux-tour-card p{margin:0;color:var(--ux-muted);font-size:12px;line-height:1.9}
+.ux-tour-dots{display:flex;gap:5px;margin-block:14px}
+.ux-tour-dots i{inline-size:18px;block-size:4px;border-radius:999px;background:var(--ux-line);transition:background .2s ease}
+.ux-tour-dots i.on{background:var(--ux-primary)}
+.ux-tour-actions{display:flex;align-items:center;gap:8px}
+.ux-tour-actions .ux-btn{flex:1}
+.ux-tour-actions .ux-skip-btn{background:transparent;border-color:transparent;color:var(--ux-muted)}
+
+/* --------------------- ۷) نظمدهی به نوارها و ابزارها -------------------- */
+.ux-display-row{align-items:center!important}
+.ux-display-row.ux-collapsed>#styleBar{display:none!important}
+.ux-display-toggle{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  min-block-size:36px;padding:0 13px;border:1px solid var(--ux-line);border-radius:11px;
+  background:var(--ux-surface);color:var(--ux-ink);
+  font:700 11.5px var(--ux-font);cursor:pointer;white-space:nowrap;
+}
+.ux-display-toggle:hover{border-color:var(--ux-primary);color:var(--ux-primary)}
+.ux-display-toggle .ux-chev{display:inline-block;font-size:10px;transition:transform .2s ease}
+.ux-display-toggle[aria-expanded="true"] .ux-chev{transform:rotate(180deg)}
+.ux-display-current{color:var(--ux-muted);font-size:10.5px;font-weight:600}
+
+/* نوار ابزار جدول: حالت فشرده + میانبرهای پرکاربرد */
+.table-wrap{position:relative}
+.table-wrap.ux-ribbon-collapsed>#tableToolbar{display:none!important}
+.ux-ribbon-toggle{
+  display:flex;align-items:center;gap:8px;inline-size:100%;
+  padding:9px 12px;border:0;border-block-end:1px solid var(--ux-line);
+  background:color-mix(in srgb,var(--ux-primary) 7%,var(--ux-surface));
+  color:var(--ux-primary);font:800 12px var(--ux-font);cursor:pointer;text-align:start;
+}
+.ux-ribbon-toggle:hover{background:color-mix(in srgb,var(--ux-primary) 12%,var(--ux-surface))}
+.ux-ribbon-toggle .ux-chev{margin-inline-start:auto;transition:transform .2s ease}
+.ux-ribbon-toggle[aria-expanded="true"] .ux-chev{transform:rotate(180deg)}
+.ux-ribbon-toggle small{color:var(--ux-muted);font-size:10.5px;font-weight:600}
+.table-wrap.ro .ux-ribbon-toggle,.table-wrap.ro .ux-table-quickbar{display:none!important}
+.ux-table-quickbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:9px 12px;border-block-end:1px solid var(--ux-line);
+  background:var(--ux-surface);
+}
+.ux-table-quickbar .ux-qbtn{
+  display:inline-flex;align-items:center;gap:6px;min-block-size:34px;padding:0 11px;
+  border:1px solid var(--ux-line);border-radius:10px;background:var(--ux-surface);
+  color:var(--ux-ink);font:700 11.5px var(--ux-font);cursor:pointer;
+}
+.ux-table-quickbar .ux-qbtn:hover{border-color:var(--ux-primary);color:var(--ux-primary);background:var(--ux-soft)}
+.ux-table-quickbar .ux-qhint{margin-inline-start:auto;color:var(--ux-muted);font-size:10.5px}
+@media (max-width:640px){.ux-table-quickbar .ux-qhint{display:none}}
+
+/* وضعیت سرور: خلاصه‌شده ولی همیشه در دسترس */
+#cloudPanel.ux-cloud{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:14px;
+}
+.ux-cloud-head{
+  display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;
+  padding:5px 10px;border:1px solid var(--ux-line);border-radius:10px;
+  background:var(--ux-surface);color:var(--ux-ink);
+  font:800 11px var(--ux-font);cursor:pointer;
+}
+.ux-cloud-head:hover{border-color:var(--ux-primary)}
+.ux-cloud-head i{inline-size:8px;block-size:8px;border-radius:50%;background:#2d9a68;flex:0 0 auto}
+.ux-cloud-head .ux-chev{color:var(--ux-muted);font-size:10px;transition:transform .2s ease}
+#cloudPanel.ux-cloud:not(.ux-collapsed) .ux-cloud-head .ux-chev{transform:rotate(180deg)}
+#cloudPanel.ux-cloud>p{
+  flex:1 1 240px;min-inline-size:0;margin:0;font-size:11.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#cloudPanel.ux-cloud>.cloud-actions{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px}
+#cloudPanel.ux-cloud.ux-collapsed>.cloud-actions{display:none}
+#cloudPanel[data-state="conflict"] .ux-cloud-head i,
+#cloudPanel[data-state="permission"] .ux-cloud-head i,
+#cloudPanel[data-state="memory"] .ux-cloud-head i,
+#cloudPanel[data-state="auth"] .ux-cloud-head i,
+#cloudPanel[data-state="sanitizer"] .ux-cloud-head i{background:#d94b3d}
+#cloudPanel[data-state="pending"] .ux-cloud-head i,
+#cloudPanel[data-state="offline"] .ux-cloud-head i,
+#cloudPanel[data-state="setup"] .ux-cloud-head i,
+#cloudPanel[data-state="syncing"] .ux-cloud-head i{background:#d69a32}
+#cloudPanel[data-state="loading"] .ux-cloud-head i{background:var(--ux-muted);animation:uxPulse 1.2s infinite}
+@keyframes uxPulse{50%{opacity:.3}}
+
+/* نوار راهنمای سریع */
+.ux-tips{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+  padding:10px 14px;margin-block-end:14px;border:1px solid var(--ux-line);
+  border-inline-start:4px solid var(--ux-primary);border-radius:14px;
+  background:color-mix(in srgb,var(--ux-soft) 55%,var(--ux-surface));
+  font-family:var(--ux-font);
+}
+.ux-tips[hidden]{display:none!important}
+.ux-tips>strong{font-size:12px;font-weight:800}
+.ux-tips .ux-tips-steps{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.ux-tips .ux-tips-steps span{
+  padding:4px 10px;border:1px solid var(--ux-line);border-radius:999px;
+  background:var(--ux-surface);color:var(--ux-muted);font-size:10.5px;font-weight:600;
+}
+.ux-tips .ux-tips-steps span b{color:var(--ux-primary)}
+.ux-tips button{
+  border:0;background:transparent;color:var(--ux-primary);
+  font:800 11px var(--ux-font);cursor:pointer;padding:5px 7px;border-radius:8px;
+}
+.ux-tips button:hover{background:var(--ux-soft)}
+.ux-tips .ux-tips-close{color:var(--ux-muted);font-size:16px;line-height:1}
+
+/* --------------------------- ۸) حالت مطالعه ----------------------------- */
+body.ux-reading{background:var(--ux-surface)}
+body.ux-reading .fmtbar,
+body.ux-reading #keywordBrowser,
+body.ux-reading .nav-bar,
+body.ux-reading .ux-display-row,
+body.ux-reading .ux-tips,
+body.ux-reading #cloudPanel,
+body.ux-reading #equipResultsBar,
+body.ux-reading .qtoolbar,
+body.ux-reading .ux-ribbon-toggle,
+body.ux-reading .ux-table-quickbar,
+body.ux-reading .table-view-actions,
+body.ux-reading .tbl-quick-adds,
+body.ux-reading .page-confirm-bar,
+body.ux-reading .footer,
+body.ux-reading #weatherFx{display:none!important}
+body.ux-reading header.surface-card{box-shadow:none;border:0;border-block-end:1px solid var(--ux-line);border-radius:0}
+body.ux-reading main .surface-card{
+  border:0;box-shadow:none;background:transparent;padding-block:18px;
+  border-block-end:1px solid var(--ux-line);border-radius:0;
+}
+body.ux-reading main .surface-card:hover{box-shadow:none}
+body.ux-reading .table-wrap{border-radius:14px}
+body.ux-reading .quill-box{border-color:transparent;background:transparent}
+body.ux-reading .editor[contenteditable="false"]{background:transparent}
+
+/* --------------------------- ۹) دسترسی و چاپ ---------------------------- */
+body.ux-reduce-motion *,body.ux-reduce-motion *::before,body.ux-reduce-motion *::after{
+  animation-duration:.001ms!important;animation-iteration-count:1!important;
+  transition-duration:.001ms!important;scroll-behavior:auto!important;
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .ux-card,.ux-overlay,.ux-tour-card,.ux-toast{animation:none}
+  #uxDock,.ux-tour-spot{transition:none}
+}
+@media print{
+  #uxDock,#uxProgress,#uxToasts,#uxReadingExit,.ux-skip,.ux-tips,
+  .ux-overlay,.ux-tour-veil,.ux-tour-spot,.ux-tour-card,.ux-display-toggle,
+  .ux-ribbon-toggle,.ux-table-quickbar,.ux-cloud-head,.toast-container,
+  .fmtbar,.nav-bar,.qtoolbar,.table-view-actions,.tbl-quick-adds,
+  .page-confirm-bar,.header-tools,#keywordBrowser,#cloudPanel,#weatherFx,
+  .weather-bar,#styleBar,#equipResultsBar,.footer{display:none!important}
+  body{padding:0!important;background:#fff!important;color:#000!important}
+  .surface-card,main .surface-card{box-shadow:none!important;border:0!important;background:#fff!important;padding:8px 0!important}
+  .editor[contenteditable="false"]{background:#fff!important}
+  @page{margin:14mm}
+}
+
+/* ---------- سازگاری مرورگرهای قدیمی و سخت‌افزار ضعیف ---------- */
+@supports not (color: color-mix(in srgb, red, blue)){
+  #uxDock{
+    background:var(--ux-surface,#fff) !important;
+    border:1px solid var(--ux-line,#dce5e9) !important;
+  }
+  .ux-toast{
+    background:var(--ux-surface,#fff) !important;
+    border:1px solid var(--ux-line,#dce5e9) !important;
+  }
+  .ux-dock-btn.ux-accent,.ux-dock-page,.ux-cmd:hover,.ux-cmd.is-active{
+    background:var(--ux-soft,#eaf5f3) !important;
+  }
+  .ux-ribbon-toggle{
+    background:var(--ux-soft,#eaf5f3) !important;
+  }
+  .ux-overlay{
+    background:rgba(8,24,36,.68) !important;
+  }
+}
+body.low-power-mode #uxDock,
+body.low-power-mode .ux-toast,
+body.low-power-mode .ux-overlay{
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+body.low-power-mode #uxDock{
+  background:var(--ux-surface,#fff) !important;
+}
+body.low-power-mode .ux-toast{
+  background:var(--ux-surface,#fff) !important;
+  animation:none !important;
+}
+body.low-power-mode .ux-overlay{
+  background:rgba(8,24,36,.68) !important;
+  animation:none !important;
+}
+body.low-power-mode .ux-card{
+  animation:none !important;
+}
